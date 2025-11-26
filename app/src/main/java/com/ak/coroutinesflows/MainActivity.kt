@@ -18,42 +18,42 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     //Creating custom coroutines scope
-    private val customLifeCycScope = CoroutineScope(Dispatchers.Main)
+    private val birdsCoroutineScope = CoroutineScope(Dispatchers.Default)
     private val TAG = "Coroutines"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Assignment #1
-        GlobalScope.launch {
-            val cooBird = launch {
-                repeat(4){
+        // Assignment #2
+        birdsCoroutineScope.launch {
+            launch {
+                while (isActive){
                     delay(1000)
                     Log.d(TAG, "onCreate: Coo")
                 }
             }
-            val cawBird = launch {
-                repeat(4){
+            launch {
+                while (isActive){
                     delay(1000)
                     Log.d(TAG, "onCreate: Caw")
                 }
             }
-            val chirpBird = launch {
-                repeat(4){
+            launch {
+                while (isActive){
                     delay(1000)
                     Log.d(TAG, "onCreate: Chirp")
                 }
             }
-            cooBird.join()
-            cawBird.join()
-            chirpBird.join()
-            Log.d(TAG, "onCreate: All birds are make their sound")
+            delay(10_000)
+            birdsCoroutineScope.cancel()
+            Log.d(TAG, "onCreate: Window closed after 10 seconds")
         }
 
         setContent {
@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        customLifeCycScope.cancel()
+        birdsCoroutineScope.cancel()
     }
 }
 
